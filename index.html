@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YourTones | Premium Music Experience</title>
+    <meta name="description" content="Discover, stream, and organize your favorite music with YourTones. A premium music player for everyone.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="assets/logo.png" type="image/png">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- jsmediatags for metadata extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="brand-mark">
+                    <img src="assets/logo.png" alt="Logo">
+                </div>
+                <h1 class="logo">Your<span>Tones</span></h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <h3 data-i18n="menu">Menu</h3>
+                    <a href="#" class="nav-link active" data-view="home">
+                        <i data-lucide="home"></i> <span data-i18n="home">Home</span>
+                    </a>
+                    <a href="#" class="nav-link" data-view="explore">
+                        <i data-lucide="compass"></i> <span data-i18n="explore">Explore</span>
+                    </a>
+                    <a href="#" class="nav-link" data-view="library">
+                        <i data-lucide="library"></i> <span data-i18n="library">Library</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3 data-i18n="your_library">Your Library</h3>
+                    <a href="#" class="nav-link" data-view="favorites">
+                        <i data-lucide="heart"></i> <span data-i18n="favorites">Favorites</span>
+                    </a>
+                    <a href="#" class="nav-link" data-view="recent">
+                        <i data-lucide="clock"></i> <span data-i18n="recent">Recently Played</span>
+                    </a>
+                    <a href="#" class="nav-link" data-view="playlists">
+                        <i data-lucide="list-music"></i> <span data-i18n="playlists">Playlists</span>
+                    </a>
+                    <a href="#" class="nav-link" id="btn-upload-trigger" onclick="document.getElementById('song-upload-input').click(); return false;">
+                        <i data-lucide="upload-cloud"></i> <span data-i18n="upload">Upload Song</span>
+                    </a>
+                    <a href="#" class="nav-link" id="btn-create-playlist">
+                        <i data-lucide="plus-circle"></i> <span data-i18n="create_playlist">Create Playlist</span>
+                    </a>
+                    <a href="#" class="nav-link" id="btn-create-library">
+                        <i data-lucide="folder-plus"></i> <span data-i18n="create_library">New Library</span>
+                    </a>
+                    <input type="file" id="song-upload-input" accept="audio/*" hidden multiple>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-link" data-view="settings">
+                    <i data-lucide="settings"></i> <span data-i18n="settings">Settings</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-container">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search songs, artists, albums..." data-i18n-placeholder="search_placeholder">
+                    <button id="btn-clear-search" class="btn-clear-search hidden" title="Clear Search">
+                        <i data-lucide="x"></i>
+                    </button>
+                    <div id="search-history" class="search-history-dropdown hidden">
+                        <div class="history-header">
+                            <span data-i18n="recent_searches">Recent Searches</span>
+                            <button id="btn-clear-history" class="btn-text-small" data-i18n="clear_all">Clear All</button>
+                        </div>
+                        <ul id="history-list"></ul>
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <button class="btn-icon"><i data-lucide="bell"></i></button>
+                    <div class="user-profile" id="user-profile-btn" title="Account">
+                        <i data-lucide="bot"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div id="content-view" class="view-container">
+                <!-- Home View -->
+                <section class="home-view">
+                    <div class="brand-hero">
+                        <h1 class="hero-logo">Your<span>Tones</span></h1>
+                        <p class="hero-tagline" data-i18n="hero_tagline">Your Music, Your Rhythm, Your Tones.</p>
+                        
+                        <div class="upload-box" id="main-upload-box" onclick="document.getElementById('song-upload-input').click()">
+                            <i data-lucide="upload-cloud"></i>
+                            <h3 data-i18n="upload_title">Upload Songs from Device</h3>
+                            <p data-i18n="upload_desc">Drag & drop or click to browse</p>
+                        </div>
+                    </div>
+
+                    <div class="section-header" id="uploaded-songs-header" style="display: none;">
+                        <h2>Recently Uploaded</h2>
+                        <a href="#">See all</a>
+                    </div>
+                    <div class="grid-carousel-wrapper" id="uploaded-songs-wrapper" style="display: none;">
+                        <button class="btn-scroll btn-scroll-left"><i data-lucide="chevron-left"></i></button>
+                        <div class="song-grid" id="uploaded-songs-grid">
+                            <!-- Dynamic Content -->
+                        </div>
+                        <button class="btn-scroll btn-scroll-right"><i data-lucide="chevron-right"></i></button>
+                    </div>
+
+                    <div class="section-header" style="display: none;">
+                        <h2>Quick Picks</h2>
+                        <a href="#">See all</a>
+                    </div>
+                    <div class="grid-carousel-wrapper" id="quick-picks-wrapper" style="display: none;">
+                        <button class="btn-scroll btn-scroll-left"><i data-lucide="chevron-left"></i></button>
+                        <div class="song-grid" id="quick-picks">
+                            <!-- Dynamic Content -->
+                        </div>
+                        <button class="btn-scroll btn-scroll-right"><i data-lucide="chevron-right"></i></button>
+                    </div>
+
+                    <div class="section-header" id="liked-songs-header" style="display: none;">
+                        <h2>Liked Songs</h2>
+                        <a href="#" class="nav-link-inline" data-view="favorites">See all</a>
+                    </div>
+                    <div class="song-grid" id="liked-songs-grid" style="display: none;">
+                        <!-- Dynamic Content -->
+                    </div>
+
+                    <div class="section-header" style="display: none;">
+                        <h2>Top Artists</h2>
+                        <a href="#">See all</a>
+                    </div>
+                    <div class="artist-grid" id="top-artists" style="display: none;">
+                        <!-- Dynamic Content -->
+                    </div>
+                </section>
+
+                <!-- Settings View -->
+                <section class="settings-view hidden">
+                    <h2 data-i18n="settings_title">Settings</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3 data-i18n="display_appearance">Display & Appearance</h3>
+                            <div class="setting-item">
+                                <span data-i18n="theme">Theme</span>
+                                <button id="theme-toggle" class="theme-toggle-btn">
+                                    <i data-lucide="sun" class="sun-icon"></i>
+                                    <i data-lucide="moon" class="moon-icon"></i>
+                                    <span class="theme-text" data-i18n="theme_mode">Dark Mode</span>
+                                </button>
+                            </div>
+                            <div class="setting-item">
+                                <span data-i18n="language">Language</span>
+                                <select id="language-select">
+                                    <option value="en">English</option>
+                                    <option value="te">తెలుగు (Telugu)</option>
+                                    <option value="hi">हिन्दी (Hindi)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3 data-i18n="media_quality">Media Quality</h3>
+                            <div class="setting-item">
+                                <span data-i18n="audio_quality">Audio Quality</span>
+                                <select>
+                                    <option value="auto">Auto</option>
+                                    <option value="high">High (320kbps)</option>
+                                    <option value="normal">Normal (160kbps)</option>
+                                    <option value="low">Data Saver</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <span data-i18n="download_quality">Download Quality</span>
+                                <select>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3 data-i18n="notifications">Notifications</h3>
+                            <div class="setting-item">
+                                <span data-i18n="push_notifications">Push Notifications</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <span data-i18n="notification_history">Notification History</span>
+                                <button class="btn-text" data-i18n="view_history">View History</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3 data-i18n="content_display">Content & Display</h3>
+                            <div class="setting-item">
+                                <span data-i18n="show_lyrics">Show Lyrics</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <span data-i18n="explicit_content">Explicit Content</span>
+                                <label class="switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Library View -->
+                <section class="library-view hidden">
+                    <div class="section-header">
+                        <h2 data-i18n="your_library">Your Library</h2>
+                    </div>
+                    <div class="song-grid grid-layout" id="library-grid">
+                        <!-- All uploaded songs go here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Player Bar -->
+        <footer class="player-bar" style="display: none;">
+            <div class="track-info">
+                <div class="track-cover">
+                    <img id="player-cover" src="https://via.placeholder.com/60" alt="Cover">
+                </div>
+                <div class="track-details">
+                    <h4 id="player-title">Select a song</h4>
+                    <p id="player-artist">Artist</p>
+                </div>
+                <button class="btn-like" id="player-like"><i data-lucide="heart"></i></button>
+            </div>
+
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="btn-icon" id="btn-shuffle"><i data-lucide="shuffle"></i></button>
+                    <button class="btn-icon" id="btn-prev"><i data-lucide="chevron-left"></i></button>
+                    <button class="btn-play-large" id="btn-play-pause"><i data-lucide="play"></i></button>
+                    <button class="btn-icon" id="btn-next"><i data-lucide="chevron-right"></i></button>
+                    <button class="btn-icon" id="btn-repeat"><i data-lucide="repeat"></i></button>
+                </div>
+                <div class="progress-container">
+                    <span id="current-time">0:00</span>
+                    <div class="seek-bar-wrapper">
+                        <input type="range" id="seek-bar" min="0" max="100" value="0">
+                        <div class="seek-progress" id="seek-progress"></div>
+                    </div>
+                    <span id="total-duration">0:00</span>
+                </div>
+            </div>
+
+            <div class="volume-controls">
+                <button class="btn-icon" id="btn-lyrics"><i data-lucide="mic-2"></i></button>
+                <button class="btn-icon" id="btn-queue"><i data-lucide="list"></i></button>
+                <div class="volume-slider-wrapper">
+                    <i data-lucide="volume-2" id="volume-icon"></i>
+                    <input type="range" id="volume-bar" min="0" max="100" value="80">
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Right Sidebar (Queue/Lyrics) - Hidden by default on mobile -->
+    <aside class="right-panel hidden">
+        <div class="panel-header">
+            <h3 id="panel-title">Next up</h3>
+            <button class="btn-close-panel"><i data-lucide="x"></i></button>
+        </div>
+        <div class="panel-content">
+            <div class="queue-list" id="queue-list">
+                <!-- Dynamic Queue -->
+            </div>
+            <div class="lyrics-container hidden" id="lyrics-container">
+                <div class="song-meta-details">
+                    <h2 id="lyrics-song-title">Song Title</h2>
+                    <p class="meta-item"><i data-lucide="user"></i> <strong>Singer:</strong> <span id="lyrics-singer">Artist Name</span></p>
+                    <p class="meta-item"><i data-lucide="users"></i> <strong>Cast:</strong> <span id="lyrics-cast">Cast Names</span></p>
+                    <p class="meta-item"><i data-lucide="disc"></i> <strong>Movie/Album:</strong> <span id="lyrics-album">Album Name</span></p>
+                </div>
+                <div class="lyrics-content" id="lyrics-text">
+                    <!-- Dynamic Lyrics -->
+                </div>
+            </div>
+        </div>
+    </aside>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
